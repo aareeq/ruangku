@@ -8,3 +8,6 @@ __pycache__/
 
 # dependencies (Twelve-Factor: Dependencies) - diinstal ulang dari requirements.txt / package.json
 node_modules/
+
+# hasil build frontend (dibuat ulang oleh npm run build)
+frontend/public/

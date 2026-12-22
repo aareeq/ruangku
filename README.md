@@ -77,7 +77,7 @@ export CORS_ORIGINS=https://ruangku-joinkan.vercel.app
 gunicorn -w 2 -b 0.0.0.0:$PORT app:app
 ```
 
-**Frontend (Vercel / PaaS)**: Root Directory `frontend`, Framework Preset `Other`. Vercel menjalankan `npm run build` yang membuat `js/config.js` dari Environment Variables project. Isi `RUANGKU_API_URL` dengan alamat backend; jika kosong, aplikasi memakai **mode demo** (`js/mock.js`, data di localStorage browser).
+**Frontend (Vercel / PaaS)**: Root Directory `frontend`, Framework Preset `Other`. Vercel menjalankan `npm run build` (`scripts/build.js`) yang membuat `js/config.js` dari Environment Variables project, lalu menyalin file situs ke folder `public/` yang di-deploy. Isi `RUANGKU_API_URL` dengan alamat backend; jika kosong, aplikasi memakai **mode demo** (`js/mock.js`, data di localStorage browser).
 
 Live: https://ruangku-joinkan.vercel.app — halaman profil anggota ada di `anggota.html` (menu **Tim Kami**).
 
@@ -95,6 +95,7 @@ ruangku/
     ├── package-lock.json
     ├── .env.example        # contoh config frontend
     ├── scripts/gen-config.js  # membuat js/config.js dari env
+    ├── scripts/build.js    # build production ke public/ (Vercel)
     ├── index.html          # redirect ke login / dashboard
     ├── login.html, register.html
     ├── dashboard.html, rooms.html, booking.html, my-bookings.html
