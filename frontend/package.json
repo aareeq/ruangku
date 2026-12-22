@@ -5,13 +5,13 @@
   "description": "Frontend RuangKu - aplikasi booking ruangan kampus (Kelompok joinkan)",
   "scripts": {
     "config": "node scripts/gen-config.js",
-    "build": "node scripts/gen-config.js",
+    "build": "node scripts/build.js",
     "dev": "node scripts/gen-config.js && serve . -l 8000"
   },
   "devDependencies": {
     "serve": "14.2.8"
   },
   "engines": {
-    "node": ">=18"
+    "node": "22.x"
   }
 }
