@@ -3,8 +3,8 @@
 // Komunikasi ke backend memakai HTTP (fetch) ke REST API Flask.
 // =====================================================================
 
-// Alamat backend Flask. Saat backend di-deploy (mis. VM/IaaS), isi window.RUANGKU_API
-// sebelum memuat app.js, contoh: <script>window.RUANGKU_API="http://34.101.x.x:5000/api"</script>
+// Alamat backend Flask diambil dari js/config.js (dibuat dari env RUANGKU_API_URL
+// oleh scripts/gen-config.js). Jika kosong, saat lokal dipakai localhost:5000.
 const API_BASE = window.RUANGKU_API || "http://localhost:5000/api";
 
 // Mode demo: dipakai jika frontend berjalan tanpa backend (mis. di Vercel/PaaS)
