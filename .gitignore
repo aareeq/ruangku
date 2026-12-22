@@ -2,3 +2,9 @@ venv/
 __pycache__/
 *.pyc
 .DS_Store
+
+# config lokal (Twelve-Factor: Config) - jangan di-commit
+.env
+
+# dependencies (Twelve-Factor: Dependencies) - diinstal ulang dari requirements.txt / package.json
+node_modules/
