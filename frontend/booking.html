@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Booking - RuangKu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="content">
+    <div class="two-col">
+      <form class="card" id="form">
+        <div class="field"><label>Ruangan</label><select id="room" required></select></div>
+        <div class="field"><label>Tanggal</label><input id="date" type="date" required></div>
+        <div class="row">
+          <div class="field"><label>Jam Mulai</label><input id="start" type="time" value="09:00" required></div>
+          <div class="field"><label>Jam Selesai</label><input id="end" type="time" value="11:00" required></div>
+        </div>
+        <div class="field"><label>Jumlah Peserta</label><input id="participants" type="number" min="1" value="10" required></div>
+        <div class="field"><label>Keperluan</label><textarea id="purpose" rows="4" placeholder="Contoh: Praktikum Komputasi Awan" required></textarea></div>
+        <div class="row">
+          <a class="btn secondary" href="rooms.html" style="text-align:center">Batal</a>
+          <button class="btn" type="submit">Ajukan Booking</button>
+        </div>
+      </form>
+      <div class="card" id="detail" style="align-self:start"></div>
+    </div>
+  </div>
+  <script src="js/mock.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const me = requireLogin();
+    let rooms = [];
+    if (me) { renderLayout("Form Booking Ruangan", "Lengkapi data berikut untuk mengajukan booking."); init(); }
+
+    async function init() {
+      const params = new URLSearchParams(location.search);
+      document.getElementById("date").value = params.get("date") || new Date().toISOString().slice(0, 10);
+      try {
+        rooms = await api("/rooms");
+        const sel = document.getElementById("room");
+        sel.innerHTML = rooms.map(r => `<option value="${r.id}">${esc(r.name)} (${r.capacity} orang)</option>`).join("");
+        if (params.get("room_id")) sel.value = params.get("room_id");
+        sel.onchange = showDetail; showDetail();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    function showDetail() {
+      const r = rooms.find(x => x.id == document.getElementById("room").value);
+      if (!r) return;
+      document.getElementById("detail").innerHTML = `
+        <h3>${esc(r.name)}</h3><p class="subtitle" style="margin:8px 0 4px">${esc(r.location)}</p>
+        <p>Kapasitas: ${r.capacity} orang</p><p>Fasilitas: ${esc(r.facilities)}</p>
+        <div class="note">Booking perlu persetujuan admin</div>`;
+    }
+
+    document.getElementById("form").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await api("/bookings", { method: "POST", body: {
+          user_id: me.id, room_id: Number($("room").value), date: $("date").value, start: $("start").value,
+          end: $("end").value, participants: Number($("participants").value), purpose: $("purpose").value } });
+        toast("Booking berhasil diajukan");
+        setTimeout(() => (location.href = "my-bookings.html"), 1000);
+      } catch (err) { toast(err.message, true); }
+    };
+  </script>
+</body>
+</html>

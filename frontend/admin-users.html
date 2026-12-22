@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users - RuangKu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="content">
+    <div class="toolbar">
+      <input class="search" id="q" placeholder="Cari user...">
+      <button class="btn" onclick="openForm()">+ Tambah User</button>
+    </div>
+    <table>
+      <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Total Booking</th><th>Aksi</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <div class="modal-bg" id="modal">
+      <form class="card modal" id="form">
+        <h2 id="modal-title">Tambah User</h2>
+        <input type="hidden" id="uid">
+        <div class="field"><label>Nama</label><input id="uname" required></div>
+        <div class="field"><label>Email</label><input id="uemail" type="email" required></div>
+        <div class="row">
+          <div class="field"><label>Role</label><select id="urole"><option value="user">user</option><option value="admin">admin</option></select></div>
+          <div class="field"><label>Password</label><input id="upass" type="password" placeholder="Kosongkan jika tidak diubah"></div>
+        </div>
+        <div class="foot">
+          <button type="button" class="btn secondary" onclick="closeModal('modal')">Batal</button>
+          <button class="btn" type="submit">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script src="js/mock.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const me = requireLogin(true);
+    let users = [];
+    if (me) {
+      renderLayout("Manage Users", "Kelola akun dan role pengguna.");
+      $("q").oninput = render; $("form").onsubmit = save; load();
+    }
+
+    async function load() {
+      try { users = await api("/users"); render(); } catch (err) { toast(err.message, true); }
+    }
+
+    function render() {
+      const q = $("q").value.toLowerCase();
+      $("rows").innerHTML = users.filter(u => (u.name + u.email).toLowerCase().includes(q)).map(u => `<tr>
+        <td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${badge(u.role)}</td><td>${u.total_bookings}</td>
+        <td><button class="btn secondary sm" onclick="openForm(${u.id})">Edit</button>
+            ${u.id === me.id ? "" : `<button class="btn danger sm" onclick="remove(${u.id})">Delete</button>`}</td></tr>`).join("")
+        || `<tr><td colspan="5" class="empty">User tidak ditemukan</td></tr>`;
+    }
+
+    function openForm(id) {
+      const u = users.find(x => x.id === id) || {};
+      $("modal-title").textContent = id ? "Edit User" : "Tambah User";
+      $("uid").value = u.id || ""; $("uname").value = u.name || ""; $("uemail").value = u.email || "";
+      $("urole").value = u.role || "user"; $("upass").value = "";
+      $("upass").required = !id;
+      openModal("modal");
+    }
+
+    async function save(e) {
+      e.preventDefault();
+      const id = $("uid").value;
+      const body = { name: $("uname").value, email: $("uemail").value, role: $("urole").value };
+      if ($("upass").value) body.password = $("upass").value;
+      try {
+        await api(id ? `/users/${id}` : "/users", { method: id ? "PUT" : "POST", body });
+        closeModal("modal"); toast(id ? "User diperbarui" : "User ditambahkan"); load();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function remove(id) {
+      if (!confirm("Hapus user ini? Booking miliknya juga akan terhapus.")) return;
+      try { await api(`/users/${id}`, { method: "DELETE" }); toast("User dihapus"); load(); }
+      catch (err) { toast(err.message, true); }
+    }
+  </script>
+</body>
+</html>

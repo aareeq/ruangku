@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tim Kami - RuangKu</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .team-hero { background: var(--main); color: #fff; border-radius: 16px; padding: 40px; position: relative; overflow: hidden; margin-bottom: 28px; }
+    .team-hero::after { content: ""; position: absolute; width: 320px; height: 320px; border-radius: 50%; background: var(--main-dark); right: -80px; top: -120px; }
+    .team-hero h2 { font-size: 30px; margin-bottom: 8px; position: relative; z-index: 1; }
+    .team-hero p { color: #FECACA; font-size: 15px; line-height: 1.6; max-width: 640px; position: relative; z-index: 1; }
+    .team-meta { display: flex; gap: 12px; margin-top: 18px; position: relative; z-index: 1; flex-wrap: wrap; }
+    .team-meta span { background: rgba(255,255,255,.15); padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 13px; }
+    .members { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+    .member { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: flex; gap: 22px; }
+    .member .photo { width: 110px; height: 110px; flex: none; border-radius: 50%; background: linear-gradient(135deg, var(--main), #F87171);
+      color: #fff; display: grid; place-items: center; font: 700 38px "Poppins", sans-serif; overflow: hidden; }
+    .member .photo img { width: 100%; height: 100%; object-fit: cover; }
+    .member h3 { font-size: 20px; margin-bottom: 4px; }
+    .member .role { color: var(--main); font-weight: 600; margin-bottom: 14px; }
+    .member dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 14px; }
+    .member dt { color: var(--gray); }
+    .member > div:last-child { min-width: 0; }
+    .member dd { overflow-wrap: anywhere; }
+    .member .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .member .tags span { background: #F3F4F6; border-radius: 12px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
+    .public-top { display: flex; justify-content: space-between; align-items: center; padding: 22px 40px; background: var(--secondary); }
+    .public-top .brand { color: #fff; padding: 0; }
+  </style>
+</head>
+<body>
+  <div id="content">
+    <div class="team-hero">
+      <h2>Tim Pengembang RuangKu</h2>
+      <p>RuangKu adalah aplikasi booking ruangan kampus yang membantu mahasiswa mengecek ruangan kosong, mengajukan booking, dan memantau persetujuan admin tanpa double-booking.</p>
+      <div class="team-meta">
+        <span>Kelompok joinkan</span><span>Kelas IF-48PJJ-01</span>
+        <span>CAK3EAB3 Komputasi Awan dan Terdistribusi</span><span>Telkom University</span>
+      </div>
+    </div>
+    <div class="members" id="members"></div>
+  </div>
+
+  <script src="js/mock.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Data anggota: ubah di sini (foto boleh diisi path gambar, mis. "img/syachariq.jpg")
+    const MEMBERS = [
+      { name: "Syachariq Mohammad Firzy", nim: "103042310056", role: "Frontend & UI/UX",
+        email: "syachariq@student.telkomuniversity.ac.id", photo: "",
+        tasks: ["Wireframe & desain UI", "Halaman frontend", "Deploy Vercel"] },
+      { name: "Faisal Ramadhani", nim: "103042310033", role: "Backend & Cloud Infrastructure",
+        email: "faisal@student.telkomuniversity.ac.id", photo: "",
+        tasks: ["REST API Flask", "VM Compute Engine", "Arsitektur cloud"] },
+    ];
+
+    document.getElementById("members").innerHTML = MEMBERS.map(m => `
+      <div class="member">
+        <div class="photo">${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}">` : esc(m.name.split(" ").map(w => w[0]).slice(0, 2).join(""))}</div>
+        <div>
+          <h3>${esc(m.name)}</h3>
+          <div class="role">${esc(m.role)}</div>
+          <dl>
+            <dt>NIM</dt><dd>${esc(m.nim)}</dd>
+            <dt>Program Studi</dt><dd>S1 Informatika (PJJ)</dd>
+            <dt>Email</dt><dd>${esc(m.email)}</dd>
+          </dl>
+          <div class="tags">${m.tasks.map(t => `<span>${esc(t)}</span>`).join("")}</div>
+        </div>
+      </div>`).join("");
+
+    // Jika sudah login, tampilkan dengan sidebar; jika belum, tampilkan header publik
+    if (getUser()) {
+      renderLayout("Tim Kami", "Profil anggota kelompok yang mengembangkan RuangKu.");
+    } else {
+      const content = document.getElementById("content").innerHTML;
+      document.body.innerHTML = `
+        <div class="public-top"><div class="brand"><span class="logo">R</span>RuangKu</div>
+          <a class="btn" href="login.html">Login</a></div>
+        <div class="content" style="max-width:1200px;margin:0 auto">${content}</div>`;
+    }
+  </script>
+</body>
+</html>

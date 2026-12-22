@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Ruangan - RuangKu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="content">
+    <div class="toolbar">
+      <input class="search" id="q" placeholder="Cari ruangan atau gedung...">
+      <input type="date" id="date" class="search" style="width:200px;padding-left:14px;background-image:none">
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <script src="js/mock.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const me = requireLogin();
+    if (me) {
+      renderLayout("Daftar Ruangan", "Pilih ruangan yang tersedia lalu ajukan booking.");
+      document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("q").oninput = load;
+      document.getElementById("date").onchange = load;
+      load();
+    }
+
+    async function load() {
+      const q = document.getElementById("q").value, date = document.getElementById("date").value;
+      try {
+        const rooms = await api(`/rooms?q=${encodeURIComponent(q)}&date=${date}`);
+        document.getElementById("grid").innerHTML = rooms.map(r => `
+          <div class="room">
+            <div class="thumb">&#9968;${badge(r.status)}</div>
+            <div class="body">
+              <h3>${esc(r.name)}</h3>
+              <p>${esc(r.location)}</p>
+              <p>Kapasitas: ${r.capacity} orang</p>
+              <p>${esc(r.facilities)}</p>
+              <div class="actions">
+                <a class="btn ${r.status === "available" ? "" : "secondary"}" style="text-align:center"
+                   href="booking.html?room_id=${r.id}&date=${date}">Booking</a>
+              </div>
+            </div>
+          </div>`).join("") || `<p class="empty">Ruangan tidak ditemukan</p>`;
+      } catch (err) { toast(err.message, true); }
+    }
+  </script>
+</body>
+</html>

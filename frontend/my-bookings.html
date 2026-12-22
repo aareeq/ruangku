@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Saya - RuangKu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="content">
+    <table>
+      <thead><tr><th>Ruangan</th><th>Tanggal</th><th>Jam</th><th>Keperluan</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <script src="js/mock.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const me = requireLogin();
+    if (me) { renderLayout("Booking Saya", "Riwayat dan status booking ruangan kamu."); load(); }
+
+    async function load() {
+      try {
+        const list = await api(`/bookings?user_id=${me.id}`);
+        document.getElementById("rows").innerHTML = list.map(b => `
+          <tr><td>${esc(b.room_name)}</td><td>${fmtDate(b.date)}</td><td>${b.start} - ${b.end}</td>
+          <td>${esc(b.purpose)}</td><td>${badge(b.status)}</td>
+          <td>${["pending", "approved"].includes(b.status)
+              ? `<button class="btn danger sm" onclick="cancel(${b.id})">Cancel</button>` : "-"}</td></tr>`).join("")
+          || `<tr><td colspan="6" class="empty">Belum ada booking</td></tr>`;
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function cancel(id) {
+      if (!confirm("Batalkan booking ini?")) return;
+      try { await api(`/bookings/${id}`, { method: "PUT", body: { status: "cancelled" } }); toast("Booking dibatalkan"); load(); }
+      catch (err) { toast(err.message, true); }
+    }
+  </script>
+</body>
+</html>

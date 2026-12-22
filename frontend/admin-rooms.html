@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Rooms - RuangKu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="content">
+    <div class="toolbar">
+      <input class="search" id="q" placeholder="Cari ruangan...">
+      <button class="btn" onclick="openForm()">+ Tambah Ruangan</button>
+    </div>
+    <table>
+      <thead><tr><th>Nama Ruangan</th><th>Lokasi</th><th>Kapasitas</th><th>Fasilitas</th><th>Status Hari Ini</th><th>Aksi</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <div class="modal-bg" id="modal">
+      <form class="card modal" id="form">
+        <h2 id="modal-title">Tambah Ruangan</h2>
+        <input type="hidden" id="rid">
+        <div class="field"><label>Nama Ruangan</label><input id="rname" placeholder="Contoh: Ruang C301" required></div>
+        <div class="row">
+          <div class="field"><label>Kapasitas</label><input id="rcap" type="number" min="1" required></div>
+          <div class="field"><label>Lokasi</label><input id="rloc" placeholder="Gedung C, Lt 3" required></div>
+        </div>
+        <div class="field"><label>Fasilitas</label><input id="rfac" placeholder="Proyektor, AC"></div>
+        <div class="foot">
+          <button type="button" class="btn secondary" onclick="closeModal('modal')">Batal</button>
+          <button class="btn" type="submit">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script src="js/mock.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const me = requireLogin(true);
+    let rooms = [];
+    if (me) {
+      renderLayout("Manage Rooms", "Tambah, ubah, dan hapus data ruangan.");
+      $("q").oninput = load; $("form").onsubmit = save; load();
+    }
+
+    async function load() {
+      try {
+        rooms = await api(`/rooms?q=${encodeURIComponent($("q").value)}`);
+        $("rows").innerHTML = rooms.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.location)}</td><td>${r.capacity}</td>
+          <td>${esc(r.facilities)}</td><td>${badge(r.status)}</td>
+          <td><button class="btn secondary sm" onclick="openForm(${r.id})">Edit</button>
+              <button class="btn danger sm" onclick="remove(${r.id})">Delete</button></td></tr>`).join("")
+          || `<tr><td colspan="6" class="empty">Belum ada ruangan</td></tr>`;
+      } catch (err) { toast(err.message, true); }
+    }
+
+    function openForm(id) {
+      const r = rooms.find(x => x.id === id) || {};
+      $("modal-title").textContent = id ? "Edit Ruangan" : "Tambah Ruangan";
+      $("rid").value = r.id || ""; $("rname").value = r.name || ""; $("rcap").value = r.capacity || "";
+      $("rloc").value = r.location || ""; $("rfac").value = r.facilities || "";
+      openModal("modal");
+    }
+
+    async function save(e) {
+      e.preventDefault();
+      const id = $("rid").value;
+      const body = { name: $("rname").value, capacity: Number($("rcap").value), location: $("rloc").value, facilities: $("rfac").value };
+      try {
+        await api(id ? `/rooms/${id}` : "/rooms", { method: id ? "PUT" : "POST", body });
+        closeModal("modal"); toast(id ? "Ruangan diperbarui" : "Ruangan ditambahkan"); load();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function remove(id) {
+      if (!confirm("Hapus ruangan ini? Booking terkait juga akan terhapus.")) return;
+      try { await api(`/rooms/${id}`, { method: "DELETE" }); toast("Ruangan dihapus"); load(); }
+      catch (err) { toast(err.message, true); }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Requests - RuangKu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="content">
+    <div class="toolbar">
+      <select id="filter" class="search" style="width:220px;padding-left:14px;background-image:none">
+        <option value="pending">Pending</option><option value="approved">Approved</option>
+        <option value="rejected">Rejected</option><option value="cancelled">Cancelled</option><option value="">Semua</option>
+      </select>
+    </div>
+    <table>
+      <thead><tr><th>User</th><th>Ruangan</th><th>Tanggal</th><th>Jam</th><th>Peserta</th><th>Keperluan</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <script src="js/mock.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const me = requireLogin(true);
+    if (me) { renderLayout("Booking Requests", "Setujui atau tolak pengajuan booking dari user."); $("filter").onchange = load; load(); }
+
+    async function load() {
+      try {
+        const list = await api(`/bookings?status=${$("filter").value}`);
+        $("rows").innerHTML = list.map(b => `<tr>
+          <td>${esc(b.user_name)}</td><td>${esc(b.room_name)}</td><td>${fmtDate(b.date)}</td>
+          <td>${b.start} - ${b.end}</td><td>${b.participants}</td><td>${esc(b.purpose)}</td><td>${badge(b.status)}</td>
+          <td>${b.status === "pending" ? `
+            <button class="btn success sm" onclick="setStatus(${b.id}, 'approved')">Approve</button>
+            <button class="btn danger sm" onclick="setStatus(${b.id}, 'rejected')">Reject</button>`
+            : `<button class="btn danger sm" onclick="remove(${b.id})">Hapus</button>`}</td></tr>`).join("")
+          || `<tr><td colspan="8" class="empty">Tidak ada data</td></tr>`;
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function setStatus(id, status) {
+      try { await api(`/bookings/${id}`, { method: "PUT", body: { status } }); toast(`Booking ${status}`); load(); }
+      catch (err) { toast(err.message, true); }
+    }
+    async function remove(id) {
+      if (!confirm("Hapus data booking ini?")) return;
+      try { await api(`/bookings/${id}`, { method: "DELETE" }); toast("Booking dihapus"); load(); }
+      catch (err) { toast(err.message, true); }
+    }
+  </script>
+</body>
+</html>
