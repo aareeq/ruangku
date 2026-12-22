@@ -4,14 +4,21 @@ Tugas 11 Komputasi Awan - Kelompok joinkan
 
 Data disimpan in-memory (dict / list Python), tanpa database,
 sesuai ketentuan Tugas 9. Data akan kembali ke kondisi awal saat server restart.
+
+Konfigurasi (host, port, debug, CORS) dibaca dari environment variable
+melalui config.py (Twelve-Factor: Config). Lihat .env.example.
 """
 from datetime import datetime
 
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
+from config import config
+
 app = Flask(__name__)
-CORS(app)  # izinkan frontend (beda origin/port) memanggil API lewat HTTP
+app.config["SECRET_KEY"] = config.SECRET_KEY
+# izinkan frontend (beda origin/port) memanggil API lewat HTTP; origin diatur lewat env CORS_ORIGINS
+CORS(app, origins=config.CORS_ORIGINS)
 
 # ---------------------------------------------------------------------------
 # DATA IN-MEMORY (hardcoded JSON/dict)
@@ -321,9 +328,11 @@ def dashboard():
 
 @app.get("/api/health")
 def health():
-    return jsonify({"status": "ok", "service": "ruangku-backend"})
+    return jsonify({"status": "ok", "service": "ruangku-backend", "env": config.APP_ENV})
 
 
 if __name__ == "__main__":
-    # host 0.0.0.0 supaya bisa diakses dari luar saat di-deploy ke EC2
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    # Development: python app.py (nilai dari .env)
+    # Production : gunicorn -w 2 -b 0.0.0.0:$PORT app:app (nilai dari env server)
+    print(f"RuangKu backend [{config.APP_ENV}] berjalan di http://{config.HOST}:{config.PORT}")
+    app.run(host=config.HOST, port=config.PORT, debug=config.DEBUG)
